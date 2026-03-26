@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WARMITR - War Intelligence Agent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #ffffff;
+      color: #1a1a1a;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #c0392b;
+      padding: 16px 24px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #ffffff;
+      letter-spacing: 8px;
+      font-weight: bold;
+    }
+    header p {
+      color: #ffd6d6;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      margin-top: 4px;
+    }
+    .status-bar {
+      background: #fff0f0;
+      border-bottom: 1px solid #f5c6c6;
+      padding: 6px 20px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #2ecc71;
+      display: inline-block;
+      margin-right: 5px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .status-text { font-size: 0.62rem; color: #999; letter-spacing: 2px; }
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #ffffff;
+    }
+    .message {
+      max-width: 75%;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .user-msg {
+      align-self: flex-end;
+      background: #c0392b;
+      border: 1px solid #c0392b;
+      color: #ffffff;
+      border-radius: 6px 2px 2px 6px;
+    }
+    .agent-msg {
+      align-self: flex-start;
+      background: #fff5f5;
+      border: 1px solid #f5c6c6;
+      border-left: 3px solid #c0392b;
+      color: #1a1a1a;
+      border-radius: 2px 6px 6px 2px;
+    }
+    .agent-label {
+      font-size: 0.62rem;
+      color: #c0392b;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .missile {
+      align-self: flex-end;
+      font-size: 1.5rem;
+      animation: launch 0.6s ease forwards;
+    }
+    @keyframes launch {
+      0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(100px) rotate(-45deg); opacity: 0; }
+    }
+    .explosion {
+      align-self: flex-start;
+      font-size: 2rem;
+      animation: boom 0.6s ease forwards;
+    }
+    @keyframes boom {
+      0% { transform: scale(0.5); opacity: 1; }
+      50% { transform: scale(1.5); }
+      100% { transform: scale(1); opacity: 0; }
+    }
+    #input-area {
+      display: flex;
+      padding: 14px 16px;
+      gap: 10px;
+      border-top: 2px solid #c0392b;
+      background: #fff0f0;
+    }
+    #question-input {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #c0392b;
+      color: #1a1a1a;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      border-radius: 2px;
+    }
+    #question-input::placeholder { color: #bbb; }
+    #send-btn {
+      background: #c0392b;
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+      letter-spacing: 2px;
+      border-radius: 2px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    #send-btn:hover { background: #e74c3c; }
+    #send-btn:disabled { background: #ccc; cursor: not-allowed; }
+    .typing { color: #c0392b; font-size: 0.75rem; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚔ WARMITR ⚔</h1>
+    <p>WAR INTELLIGENCE BRIEFING SYSTEM — IRAN · ISRAEL · US · INDIA</p>
+  </header>
+  <div class="status-bar">
+    <span><span class="status-dot"></span><span class="status-text">AGENT ONLINE</span></span>
+    <span class="status-text">GEMINI 2.5 FLASH</span>
+    <span class="status-text">VERTEX AI</span>
+    <span class="status-text">CLOUD RUN</span>
+  </div>
+  <div id="chat-box"></div>
+  <div id="input-area">
+    <input id="question-input" type="text" placeholder="Ask about the war, Commander..." onkeydown="if(event.key==='Enter') sendMessage()"/>
+    <button id="send-btn" onclick="sendMessage()">🚀 FIRE</button>
+  </div>
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const input = document.getElementById('question-input');
+    const btn = document.getElementById('send-btn');
+
+    window.onload = () => {
+      addMessage('agent', 'Welcome to WARMITR — Your War Intelligence Briefing System. I provide real-time analysis on the Iran-Israel-US conflict and its impact on India and the world. How can I assist you, Commander?');
+    };
+
+    function addMessage(type, text) {
+      const div = document.createElement('div');
+      div.className = `message ${type === 'user' ? 'user-msg' : 'agent-msg'}`;
+      if (type === 'agent') {
+        const label = document.createElement('div');
+        label.className = 'agent-label';
+        label.textContent = '▶ WARMITR INTEL';
+        div.appendChild(label);
+      }
+      div.appendChild(document.createTextNode(text));
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addAnimation(type) {
+      const div = document.createElement('div');
+      div.className = type === 'missile' ? 'missile' : 'explosion';
+      div.textContent = type === 'missile' ? '🚀' : '💥';
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(() => div.remove(), 700);
+    }
+
+    async function sendMessage() {
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      btn.disabled = true;
+      addMessage('user', q);
+      addAnimation('missile');
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.textContent = '▌ ANALYZING INTELLIGENCE...';
+      chatBox.appendChild(typing);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q })
+        });
+        const data = await res.json();
+        typing.remove();
+        addAnimation('explosion');
+        setTimeout(() => addMessage('agent', data.answer), 700);
+      } catch (e) {
+        typing.remove();
+        addMessage('agent', 'Intelligence feed disrupted. Please try again.');
+      }
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

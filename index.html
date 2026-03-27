@@ -88,6 +88,10 @@
       letter-spacing: 2px;
       margin-bottom: 6px;
     }
+    .agent-msg .content strong {
+      color: #c0392b;
+      font-weight: bold;
+    }
     .missile {
       align-self: flex-end;
       font-size: 1.5rem;
@@ -167,8 +171,19 @@
     const btn = document.getElementById('send-btn');
 
     window.onload = () => {
-      addMessage('agent', 'Welcome to WARMITR — Your War Intelligence Briefing System. I provide real-time analysis on the Iran-Israel-US conflict and its impact on India and the world. How can I assist you, Commander?');
+      addMessage('agent', 'Welcome to WARMITR — Your War Intelligence Briefing System.\n\nI provide real-time analysis on the Iran–Israel–US conflict and its impact on India and the world.\n\nHow can I assist you, Commander?');
     };
+
+    function formatText(text) {
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/^\* /gm, '— ');   // ← ADD THIS LINE
+  html = html.replace(/\n/g, '<br>');
+  return html;
+ }
 
     function addMessage(type, text) {
       const div = document.createElement('div');
@@ -178,8 +193,13 @@
         label.className = 'agent-label';
         label.textContent = '▶ WARMITR INTEL';
         div.appendChild(label);
+        const content = document.createElement('div');
+        content.className = 'content';
+        content.innerHTML = formatText(text);
+        div.appendChild(content);
+      } else {
+        div.textContent = text;
       }
-      div.appendChild(document.createTextNode(text));
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }

@@ -4,9 +4,6 @@ An AI-powered war intelligence agent specializing in real-time analysis of the *
 
 Built with **Google ADK + Gemini 2.5 Flash + Vertex AI**, deployed on **Cloud Run**.
 
-## 🚀 Live Demo
-[https://warmitr-83574091904.us-central1.run.app](https://warmitr-83574091904.us-central1.run.app)
-
 ## 🛠 Stack
 - **Google ADK** — Agent Development Kit
 - **Gemini 2.5 Flash** — via Vertex AI
